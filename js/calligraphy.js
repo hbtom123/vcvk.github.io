@@ -348,6 +348,9 @@
             event.stopPropagation();
             toggleAutoRotate();
         });
+
+        // 静态版：首页默认开启自动轮换（每 60 秒交叉淡入淡出切到下一首）；点标题可暂停 / 继续
+        toggleAutoRotate();
     }
 
     function toggleAutoRotate() {
@@ -390,6 +393,7 @@
                     return;
                 }
 
+                document.title = data.title ? (data.title + ' · 古典诗词') : '古典诗词';
                 crossFadePoem(data, duration || 7000);
             })
             .catch(function () {
