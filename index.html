@@ -5,12 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>古典诗词</title>
     <meta name="description" content="古典诗词 · 书法诗词：随机品读唐诗三百首、宋词三百首、诗经、楚辞名篇，点击切换主题与动效。" />
+    <link rel="canonical" href="https://vcvk.com/" />
+    <meta property="og:site_name" content="古典诗词" />
     <meta property="og:title" content="古典诗词" />
     <meta property="og:description" content="静读千年诗韵，品味文字之美" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vcvk.com/" />
+    <meta property="og:image" content="https://vcvk.com/og/home.png" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="stylesheet" href="/fonts/lxgw-wenkai/lxgwwenkai-regular.css" />
     <link rel="stylesheet" href="/fonts/ma-shan-zheng/ma-shan-zheng.css" />
     <link rel="stylesheet" href="/css/calligraphy.css" />
+    <link rel="stylesheet" href="/css/extra.css" />
 </head>
 <body data-theme="morning" data-scene="bamboo" data-auto-rotate="true">
     <main class="stage">
@@ -82,7 +89,7 @@
             </button>
             <div class="page-status" id="page-status" aria-live="polite"></div>
 
-            <form class="search-dock" method="get" action="/search" role="search">
+            <form class="search-dock" method="get" action="/search/" role="search">
                 <input type="search" name="q" placeholder="搜索" aria-label="搜索诗词"
                        autocomplete="off" spellcheck="false" />
             </form>
@@ -90,6 +97,11 @@
         </div>
     </main>
 
+    <div class="variant-dock" id="variant-dock" role="group" aria-label="简繁显示">
+        <button type="button" data-variant="s">简</button>
+        <button type="button" data-variant="t">繁</button>
+        <button type="button" data-variant="original">原文</button>
+    </div>
     <script src="/data/home-poems.js"></script>
     <script>
         (function () {
@@ -105,16 +117,54 @@
             });
             var paper = document.getElementById('paper');
             if (paper) paper.style.setProperty('--max-chars', maxLen);
-            document.title = poem.title ? (poem.title + ' · 古典诗词') : '古典诗词';
+
+            var variant = 's';
+            try {
+                var saved = localStorage.getItem('sc_variant');
+                if (saved === 's' || saved === 't' || saved === 'original') variant = saved;
+            } catch (e) { /* ignore */ }
+
             var data = document.createElement('script');
             data.type = 'application/json';
             data.id = 'poem-data';
             data.textContent = JSON.stringify({ id: poem.id, title: poem.title, author: poem.author, lines: poem.lines });
             document.body.appendChild(data);
+
+            function applyTitle() {
+                var title = poem.title || '';
+                var suffix = '古典诗词';
+                try {
+                    if (variant !== 'original' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+                        var conv = variant === 't'
+                            ? window.OpenCC.Converter({ from: 'cn', to: 't' })
+                            : window.OpenCC.Converter({ from: 't', to: 'cn' });
+                        if (title) title = conv(title);
+                        suffix = conv(suffix);
+                    }
+                } catch (e) { /* ignore */ }
+                document.title = title ? (title + ' · ' + suffix) : suffix;
+                document.documentElement.lang = variant === 't' ? 'zh-TW' : 'zh-CN';
+            }
+
+            function loadScript(src, done) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.onload = done;
+                s.onerror = done;
+                document.body.appendChild(s);
+            }
+
+            function boot() {
+                applyTitle();
+                loadScript('/js/calligraphy.js?v=3');
+            }
+
+            if (variant === 's') loadScript('/lib/opencc/t2cn.js', boot);
+            else if (variant === 't') loadScript('/lib/opencc/cn2t.js', boot);
+            else boot();
         })();
     </script>
-    <script src="/lib/opencc/t2cn.js"></script>
-    <script src="/js/calligraphy.js?v=2"></script>
+    <script src="/js/variant-dock.js"></script>
     <!-- GoatCounter analytics -->
 <script data-goatcounter="https://vcvk.goatcounter.com/count" async src="/js/count.js"></script>
 </body>

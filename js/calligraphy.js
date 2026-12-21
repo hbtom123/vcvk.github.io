@@ -9,10 +9,23 @@
         poem = { title: '', author: '', lines: [] };
     }
 
+    // 静态版：遵循简繁偏好（localStorage sc_variant：s=简体 / t=繁体 / original=原文），默认简体
+    var variantMode = 's';
+    try {
+        var savedVariant = localStorage.getItem('sc_variant');
+        if (savedVariant === 's' || savedVariant === 't' || savedVariant === 'original') {
+            variantMode = savedVariant;
+        }
+    } catch (error) {
+        variantMode = 's';
+    }
+
     var converter = null;
     try {
-        if (window.OpenCC && typeof window.OpenCC.Converter === 'function') {
-            converter = window.OpenCC.Converter({ from: 't', to: 'cn' });
+        if (variantMode !== 'original' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+            converter = variantMode === 't'
+                ? window.OpenCC.Converter({ from: 'cn', to: 't' })
+                : window.OpenCC.Converter({ from: 't', to: 'cn' });
         }
     } catch (error) {
         converter = null;
@@ -300,7 +313,7 @@
     }
 
     document.body.addEventListener('click', function (event) {
-        if (event.target.closest('.poem, .side, .home-seal, .search-dock, .page-arrow, .page-status')) {
+        if (event.target.closest('.poem, .side, .home-seal, .search-dock, .page-arrow, .page-status, .variant-dock, .poem-actions, .poem-panel, .poem-toast')) {
             return;
         }
         themeIndex = (themeIndex + 1) % themes.length;
@@ -349,19 +362,56 @@
             toggleAutoRotate();
         });
 
-        // 静态版：首页默认开启自动轮换（每 60 秒交叉淡入淡出切到下一首）；点标题可暂停 / 继续
-        toggleAutoRotate();
+        // 静态版：首页默认开启自动轮换（每 60 秒交叉淡入淡出切到下一首）；点标题或按空格可暂停 / 继续
+        toggleAutoRotate(true);
     }
 
-    function toggleAutoRotate() {
+    var toastEl = null;
+    var toastTimer = 0;
+
+    function showToast(text) {
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'poem-toast';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            toastEl.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:40;'
+                + 'padding:6px 16px;border-radius:999px;font-family:var(--kai,serif);font-size:.82rem;'
+                + 'letter-spacing:.08em;color:var(--ink,#203028);pointer-events:none;opacity:0;'
+                + 'background:color-mix(in srgb,var(--paper,#fff) 88%,transparent);'
+                + 'border:1px solid color-mix(in srgb,var(--ink,#203028) 12%,transparent);'
+                + 'box-shadow:0 6px 20px rgba(0,0,0,.08);transition:opacity .25s ease;white-space:nowrap;';
+            document.body.appendChild(toastEl);
+        }
+        toastEl.textContent = text;
+        toastEl.style.opacity = '0.95';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.style.opacity = '0'; }, 1800);
+    }
+
+    function toggleAutoRotate(silent) {
         if (autoTimer) {
             clearInterval(autoTimer);
             autoTimer = 0;
             document.body.classList.remove('auto-rotating');
+            if (!silent) showToast('已暂停自动轮换 · 点标题或按空格继续');
             return;
         }
         autoTimer = setInterval(rotatePoem, 60000);
         document.body.classList.add('auto-rotating');
+        if (!silent) showToast('已开启自动轮换 · 每 60 秒切换');
+    }
+
+    if (document.body.dataset.autoRotate === 'true') {
+        document.addEventListener('keydown', function (event) {
+            if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+            if (event.key !== ' ' && event.code !== 'Space') return;
+            var target = event.target;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA'
+                || target.tagName === 'SELECT' || target.isContentEditable)) return;
+            event.preventDefault();
+            toggleAutoRotate();
+        });
     }
 
     // 静态版：首页从内嵌诗池（/data/home-poems.js → window.SC_HOME_POOL）中随机取下一首
@@ -393,7 +443,9 @@
                     return;
                 }
 
-                document.title = data.title ? (data.title + ' · 古典诗词') : '古典诗词';
+                var nextTitle = data.title ? simplify(data.title) : '';
+                var siteSuffix = simplify('古典诗词');
+                document.title = nextTitle ? (nextTitle + ' · ' + siteSuffix) : siteSuffix;
                 crossFadePoem(data, duration || 7000);
             })
             .catch(function () {

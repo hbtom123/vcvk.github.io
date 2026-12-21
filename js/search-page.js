@@ -2,6 +2,7 @@
  * 古典诗词 · 搜索页脚本（/search/）
  *  - 默认在精选文库（13,344 首）中搜索：索引分 20 片（data/sc/0..19.json），并发加载、边下边搜、渐进出结果
  *  - 可切换为「全库搜索」：流式加载 390 个数据包（389,355 首），边加载边匹配并显示进度与已找到的结果
+ *  - 提速：同源优先 + jsDelivr 镜像错峰竞速（慢网络自动切镜像），下载过的分片存入 IndexedDB，二次搜索秒开
  */
 (function () {
     'use strict';
@@ -9,6 +10,17 @@
     var PAGE_SIZE = 30;
     var CORE_SHARDS = 20;      // 精选索引分片数（与 build_data.py 的 CORE_SHARD=700 对应）
     var CORE_CONCURRENCY = 4;
+
+    // 数据版本：数据文件更新后修改此值，使镜像/本地缓存失效
+    var DATA_VERSION = '20261221';
+    // 镜像源（GitHub 仓库经 jsDelivr CDN）；同源始终作为第一优先，其余按错峰时间依次启动、谁先返回用谁
+    var MIRROR_BASES = [
+        'https://fastly.jsdelivr.net/gh/hbtom123/vcvk.github.io@main',
+        'https://gcore.jsdelivr.net/gh/hbtom123/vcvk.github.io@main'
+    ];
+    var MIRROR_DELAYS = [2500, 3000];   // 第 1 个镜像在 2.5s 后启动，第 2 个再等 3s
+    var MIRROR_TIMEOUT = 20000;         // 单个源超过 20s 未完成则放弃该源
+
     var SC = window.SCPoetry;
     var output = document.getElementById('search-output');
     var form = document.querySelector('.search-form');
@@ -21,6 +33,146 @@
     var allKey = '';
     var converter = null;
     var runToken = 0;
+
+    // ---------------- 分片加载：IndexedDB 缓存 + 镜像竞速 ----------------
+    var idbPromise = null;
+    var shardInflight = {};
+    var pCacheFailures = 0;
+
+    function openDb() {
+        if (idbPromise) return idbPromise;
+        idbPromise = new Promise(function (resolve, reject) {
+            if (!window.indexedDB) { reject(new Error('no indexedDB')); return; }
+            var req;
+            try { req = indexedDB.open('vcvk-poetry-cache', 1); } catch (e) { reject(e); return; }
+            req.onupgradeneeded = function () {
+                var db = req.result;
+                if (!db.objectStoreNames.contains('shards')) db.createObjectStore('shards');
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { reject(req.error || new Error('idb error')); };
+            req.onblocked = function () { reject(new Error('idb blocked')); };
+        });
+        return idbPromise;
+    }
+
+    function cacheGet(key) {
+        return openDb().then(function (db) {
+            return new Promise(function (resolve) {
+                try {
+                    var req = db.transaction('shards', 'readonly').objectStore('shards').get(key);
+                    req.onsuccess = function () { resolve(req.result || null); };
+                    req.onerror = function () { resolve(null); };
+                } catch (e) { resolve(null); }
+            });
+        }).catch(function () { return null; });
+    }
+
+    function cachePut(key, value) {
+        return openDb().then(function (db) {
+            return new Promise(function (resolve) {
+                try {
+                    var tx = db.transaction('shards', 'readwrite');
+                    tx.objectStore('shards').put(value, key);
+                    tx.oncomplete = function () { resolve(true); };
+                    tx.onerror = function () { resolve(false); };
+                    tx.onabort = function () { resolve(false); };
+                } catch (e) { resolve(false); }
+            });
+        }).catch(function () { return false; });
+    }
+
+    function raceFetch(path) {
+        var sources = [path + '?v=' + DATA_VERSION];
+        for (var i = 0; i < MIRROR_BASES.length; i++) {
+            sources.push(MIRROR_BASES[i] + path + '?v=' + DATA_VERSION);
+        }
+        return new Promise(function (resolve, reject) {
+            var settled = false;
+            var started = 0;
+            var finished = 0;
+            var lastErr = null;
+            var controllers = [];
+            var timers = [];
+
+            function done(fn, val) {
+                if (settled) return;
+                settled = true;
+                for (var t = 0; t < timers.length; t++) clearTimeout(timers[t]);
+                for (var c = 0; c < controllers.length; c++) {
+                    try { controllers[c].abort(); } catch (e) { /* ignore */ }
+                }
+                fn(val);
+            }
+
+            function start(idx) {
+                if (settled || idx >= sources.length) return;
+                started++;
+                var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+                if (ctrl) controllers.push(ctrl);
+                var timeoutId = setTimeout(function () {
+                    if (ctrl) { try { ctrl.abort(); } catch (e) { /* ignore */ } }
+                }, MIRROR_TIMEOUT);
+                timers.push(timeoutId);
+
+                fetch(sources[idx], {
+                    headers: { 'Accept': 'application/json' },
+                    signal: ctrl ? ctrl.signal : undefined
+                }).then(function (res) {
+                    if (res.status === 404) return null;   // 分片数少于预期：当作空片
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                }).then(function (arr) {
+                    clearTimeout(timeoutId);
+                    done(resolve, arr || null);
+                }, function (err) {
+                    clearTimeout(timeoutId);
+                    lastErr = err;
+                    finished++;
+                    if (settled) return;
+                    if (idx + 1 < sources.length && started === idx + 1) start(idx + 1);
+                    if (finished >= started && started >= sources.length) {
+                        done(reject, lastErr || new Error('加载失败'));
+                    }
+                });
+            }
+
+            function scheduleNext() {
+                if (settled || started >= sources.length) return;
+                start(started);
+                if (started < sources.length) {
+                    var delay = MIRROR_DELAYS[Math.min(started - 1, MIRROR_DELAYS.length - 1)];
+                    timers.push(setTimeout(scheduleNext, delay));
+                }
+            }
+
+            scheduleNext();
+        });
+    }
+
+    // 加载一个分片：先查 IndexedDB，未命中则竞速拉取并写回缓存；返回 { data, fromCache }
+    function loadShard(kind, k) {
+        var key = kind + ':' + k;
+        if (shardInflight[key]) return shardInflight[key];
+
+        var cacheKey = 'v1:' + DATA_VERSION + ':' + kind + ':' + k;
+        var path = (kind === 'sc' ? '/data/sc/' : '/data/p/') + k + '.json';
+        var promise = cacheGet(cacheKey).then(function (cached) {
+            if (cached) return { data: cached, fromCache: true };
+            return raceFetch(path).then(function (data) {
+                if (data && !(kind === 'p' && pCacheFailures >= 2)) {
+                    cachePut(cacheKey, data).then(function (ok) {
+                        if (!ok && kind === 'p') pCacheFailures++;
+                    });
+                }
+                return { data: data, fromCache: false };
+            });
+        });
+        promise.then(function () { delete shardInflight[key]; }, function () { delete shardInflight[key]; });
+        shardInflight[key] = promise;
+        return promise;
+    }
+
 
     function getConverter() {
         if (converter === null) {
@@ -110,12 +262,8 @@
                 function launch() {
                     while (!settled && next < CORE_SHARDS && (next - job.done - job.failed) < CORE_CONCURRENCY) {
                         (function (k) {
-                            fetch('/data/sc/' + k + '.json', { headers: { 'Accept': 'application/json' } })
-                                .then(function (res) {
-                                    if (res.status === 404) return null;   // 分片数少于预期：当作空片
-                                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                                    return res.json();
-                                })
+                            loadShard('sc', k)
+                                .then(function (res) { return res.data; })
                                 .then(function (arr) {
                                     if (settled) return;
                                     if (arr) {
@@ -183,11 +331,8 @@
                 function launch() {
                     while (!settled && next < ks.length && (next - done - failed) < CONCURRENCY) {
                         (function (k) {
-                            fetch('/data/p/' + k + '.json', { headers: { 'Accept': 'application/json' } })
-                                .then(function (res) {
-                                    if (!res.ok) throw new Error('HTTP ' + res.status);
-                                    return res.json();
-                                })
+                            loadShard('p', k)
+                                .then(function (res) { return res.data; })
                                 .then(function (arr) {
                                     if (settled) return;
                                     for (var i = 0; i < arr.length; i++) {

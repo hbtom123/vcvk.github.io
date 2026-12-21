@@ -47,7 +47,7 @@
                 : window.OpenCC.Converter({ from: 'cn', to: 't' });
             var handler = window.OpenCC.HTMLConverter(
                 converter,
-                document.body,
+                document.documentElement,
                 'zh-CN',
                 current === 's' ? 'zh-CN' : 'zh-TW'
             );

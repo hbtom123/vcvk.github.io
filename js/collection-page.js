@@ -73,7 +73,33 @@
         } else {
             html += '<span class="disabled">下一页 →</span>';
         }
+        html += '<span class="pager-jump"><input type="number" min="1" max="' + state.pageCount +
+            '" value="' + state.page + '" aria-label="跳转到页码" inputmode="numeric" />' +
+            '<button type="button" data-jump>跳转</button></span>';
         pagerEl.innerHTML = html;
+    }
+
+    function jumpToPage(value) {
+        var page = parseInt(value, 10);
+        if (isNaN(page)) return;
+        page = Math.max(1, Math.min(page, state.pageCount));
+        navigate(state.volumeIndex, page, true);
+    }
+
+    if (pagerEl) {
+        pagerEl.addEventListener('click', function (event) {
+            var btn = event.target.closest ? event.target.closest('button[data-jump]') : null;
+            if (!btn) return;
+            var input = pagerEl.querySelector('.pager-jump input');
+            if (input) jumpToPage(input.value);
+        });
+        pagerEl.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter') return;
+            var input = event.target.closest ? event.target.closest('.pager-jump input') : null;
+            if (!input) return;
+            event.preventDefault();
+            jumpToPage(input.value);
+        });
     }
 
     function renderItems(items) {
