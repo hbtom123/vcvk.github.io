@@ -1,19 +1,23 @@
 /*
  * 古典诗词 · 搜索页脚本（/search/）
- *  - 默认在精选文库（13,344 首）中即时搜索
- *  - 可切换为「全库搜索」：流式加载 390 个数据包（389,355 首），边加载边匹配并显示进度
+ *  - 默认在精选文库（13,344 首）中搜索：索引分 20 片（data/sc/0..19.json），并发加载、边下边搜、渐进出结果
+ *  - 可切换为「全库搜索」：流式加载 390 个数据包（389,355 首），边加载边匹配并显示进度与已找到的结果
  */
 (function () {
     'use strict';
 
     var PAGE_SIZE = 30;
+    var CORE_SHARDS = 20;      // 精选索引分片数（与 build_data.py 的 CORE_SHARD=700 对应）
+    var CORE_CONCURRENCY = 4;
     var SC = window.SCPoetry;
     var output = document.getElementById('search-output');
     var form = document.querySelector('.search-form');
     var input = form ? form.querySelector('input[name="q"]') : null;
 
-    var corePromise = null;
-    var allPromise = null;      // 全库搜索结果缓存（同一关键词不重复扫描）
+    var coreCache = {};        // q -> 完整结果
+    var coreCacheKeys = [];
+    var coreInflight = {};     // q -> job
+    var allPromise = null;     // 全库搜索结果缓存（同一关键词不重复扫描）
     var allKey = '';
     var converter = null;
     var runToken = 0;
@@ -72,21 +76,80 @@
         return { id: item[0], title: item[1], author: item[2], snippet: snippetOf(item[3]) };
     }
 
-    // ---------------- 精选文库搜索 ----------------
-    function searchCore(q) {
-        if (!corePromise) {
-            corePromise = SC.fetchJSON('/data/search-core.json');
-        }
-        return corePromise.then(function (items) {
-            var needle = q.toLowerCase();
-            var hits = [];
-            for (var i = 0; i < items.length; i++) {
-                if (matches(items[i], needle)) {
-                    hits.push(hitOf(items[i]));
+    function byId(a, b) { return a.id - b.id; }
+
+    // ---------------- 精选文库搜索（分片渐进） ----------------
+    function searchCore(q, onProgress) {
+        if (coreCache[q]) return Promise.resolve(coreCache[q]);
+        var job = coreInflight[q];
+        if (!job) {
+            job = coreInflight[q] = { listeners: [], hits: [], done: 0, failed: 0, scanned: 0, promise: null };
+            job.promise = new Promise(function (resolve, reject) {
+                var settled = false;
+                var next = 0;
+                var needle = q.toLowerCase();
+
+                function emit() {
+                    for (var i = 0; i < job.listeners.length; i++) {
+                        try { job.listeners[i](job); } catch (e) { /* ignore */ }
+                    }
                 }
-            }
-            return { scope: 'core', total: hits.length, hits: hits };
-        });
+
+                function finish() {
+                    if (settled) return;
+                    settled = true;
+                    job.hits.sort(byId);
+                    var result = { scope: 'core', total: job.hits.length, hits: job.hits, complete: true };
+                    coreCache[q] = result;
+                    coreCacheKeys.push(q);
+                    while (coreCacheKeys.length > 30) { delete coreCache[coreCacheKeys.shift()]; }
+                    delete coreInflight[q];
+                    resolve(result);
+                }
+
+                function launch() {
+                    while (!settled && next < CORE_SHARDS && (next - job.done - job.failed) < CORE_CONCURRENCY) {
+                        (function (k) {
+                            fetch('/data/sc/' + k + '.json', { headers: { 'Accept': 'application/json' } })
+                                .then(function (res) {
+                                    if (res.status === 404) return null;   // 分片数少于预期：当作空片
+                                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                                    return res.json();
+                                })
+                                .then(function (arr) {
+                                    if (settled) return;
+                                    if (arr) {
+                                        for (var i = 0; i < arr.length; i++) {
+                                            job.scanned++;
+                                            if (matches(arr[i], needle)) job.hits.push(hitOf(arr[i]));
+                                        }
+                                    }
+                                    job.done++;
+                                    emit();
+                                    if (job.done + job.failed === CORE_SHARDS) finish();
+                                    else launch();
+                                }, function (err) {
+                                    if (settled) return;
+                                    job.failed++;
+                                    if (job.failed > 6) {
+                                        settled = true;
+                                        delete coreInflight[q];
+                                        reject(err);
+                                        return;
+                                    }
+                                    emit();
+                                    if (job.done + job.failed === CORE_SHARDS) finish();
+                                    else launch();
+                                });
+                        })(next++);
+                    }
+                }
+
+                launch();
+            });
+        }
+        if (onProgress) job.listeners.push(onProgress);
+        return job.promise;
     }
 
     // ---------------- 全库流式搜索 ----------------
@@ -113,8 +176,8 @@
                 function finish() {
                     if (settled) return;
                     settled = true;
-                    hits.sort(function (a, b) { return a.id - b.id; });
-                    resolve({ scope: 'all', total: hits.length, hits: hits, scanned: scanned });
+                    hits.sort(byId);
+                    resolve({ scope: 'all', total: hits.length, hits: hits, scanned: scanned, complete: true });
                 }
 
                 function launch() {
@@ -134,7 +197,7 @@
                                         }
                                     }
                                     done++;
-                                    if (onProgress) onProgress(done, ks.length, scanned);
+                                    if (onProgress) onProgress(done, ks.length, scanned, hits);
                                     if (done + failed === ks.length) {
                                         finish();
                                     } else {
@@ -148,6 +211,7 @@
                                         reject(err);
                                         return;
                                     }
+                                    if (onProgress) onProgress(done, ks.length, scanned, hits);
                                     if (done + failed === ks.length) {
                                         finish();
                                     } else {
@@ -166,23 +230,39 @@
     // ---------------- 渲染 ----------------
     function renderResult(state, result) {
         var q = state.q;
+        var complete = result.complete !== false;
+        var progress = result.progress || null;
+        var hits = result.hits;
+        var total = result.total;
         var html = '';
-        html += '<p class="sr-summary">“' + SC.escapeHtml(q) + '” · 共 ' + result.total + ' 条</p>';
 
-        if (state.scope === 'core') {
-            html += '<p class="sr-note">精选文库（13,344 首）内的结果 · <a href="' + buildUrl(q, 1, 'all') + '" data-action="full">在全部 389,355 首中搜索 →</a></p>';
+        if (complete) {
+            html += '<p class="sr-summary">“' + SC.escapeHtml(q) + '” · 共 ' + total + ' 条</p>';
+            if (state.scope === 'core') {
+                html += '<p class="sr-note">精选文库（13,344 首）内的结果 · <a href="' + buildUrl(q, 1, 'all') + '" data-action="full">在全部 389,355 首中搜索 →</a></p>';
+            } else {
+                html += '<p class="sr-note">已搜索全部 389,355 首（含全唐诗、全宋诗、全宋词、御定全唐詩）</p>';
+            }
         } else {
-            html += '<p class="sr-note">已搜索全部 389,355 首（含全唐诗、全宋诗、全宋词、御定全唐詩）</p>';
+            var pct = progress && progress.total ? Math.floor(progress.done * 100 / progress.total) : 0;
+            html += '<p class="sr-summary">“' + SC.escapeHtml(q) + '” · 已找到 ' + total + ' 条' +
+                (progress ? '（搜索中 ' + progress.done + ' / ' + progress.total + '）' : '（搜索中…）') + '</p>';
+            html += '<div class="sr-progress-bar"><span style="width:' + pct + '%"></span></div>';
+            if (state.scope === 'core') {
+                html += '<p class="sr-note">正在加载精选文库（13,344 首）并搜索，结果会随加载逐步补全…</p>';
+            } else {
+                html += '<p class="sr-note">正在加载全库数据并搜索（共约 90 MB，网络较慢时需要几分钟），结果会随加载逐步补全…</p>';
+            }
         }
 
-        if (result.total === 0) {
+        if (complete && total === 0) {
             html += '<p class="sr-empty">没有找到相关诗文，换个词试试。</p>';
         }
 
-        var pageCount = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
-        var page = Math.min(Math.max(1, state.page), pageCount);
+        var pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        var page = complete ? Math.min(Math.max(1, state.page), pageCount) : 1;
         var start = (page - 1) * PAGE_SIZE;
-        var slice = result.hits.slice(start, start + PAGE_SIZE);
+        var slice = hits.slice(start, start + PAGE_SIZE);
 
         if (slice.length) {
             html += '<ol class="sr-list">';
@@ -199,7 +279,7 @@
             html += '</ol>';
         }
 
-        if (pageCount > 1) {
+        if (complete && pageCount > 1) {
             html += '<nav class="sr-pager">';
             html += page > 1
                 ? '<a href="' + buildUrl(q, page - 1, state.scope) + '">上一页</a>'
@@ -211,12 +291,6 @@
             html += '</nav>';
         }
         output.innerHTML = html;
-    }
-
-    function showProgress(done, total, scanned) {
-        var percent = Math.floor(done * 100 / total);
-        output.innerHTML = '<p class="sr-progress">正在加载全库数据并搜索… ' + percent + '%（' + done + ' / ' + total + ' 包，已匹配 ' + scanned + ' 首）</p>' +
-            '<div class="sr-progress-bar"><span style="width:' + percent + '%"></span></div>';
     }
 
     // ---------------- 主流程 ----------------
@@ -239,8 +313,15 @@
 
         if (state.scope === 'all') {
             var key = state.q;
-            var p = (allKey === key && allPromise) ? allPromise : (allKey = key, allPromise = searchAll(state.q, function (done, total, scanned) {
-                if (token === runToken) showProgress(done, total, scanned);
+            var p = (allKey === key && allPromise) ? allPromise : (allKey = key, allPromise = searchAll(state.q, function (done, total, scanned, hits) {
+                if (token !== runToken) return;
+                // 进度条每次更新；结果列表每 10 包刷新一次，避免频繁重绘
+                if (done === total || done % 10 === 0) {
+                    renderResult(state, {
+                        scope: 'all', total: hits.length, hits: hits.slice().sort(byId),
+                        complete: false, progress: { done: done, total: total }
+                    });
+                }
             }));
             output.innerHTML = '<p class="sr-progress">正在准备全库搜索…</p>';
             p.then(function (result) {
@@ -254,7 +335,13 @@
         }
 
         output.innerHTML = '<p class="sr-progress">搜索中…</p>';
-        searchCore(state.q).then(function (result) {
+        searchCore(state.q, function (job) {
+            if (token !== runToken) return;
+            renderResult(state, {
+                scope: 'core', total: job.hits.length, hits: job.hits.slice().sort(byId),
+                complete: false, progress: { done: job.done + job.failed, total: CORE_SHARDS }
+            });
+        }).then(function (result) {
             if (token !== runToken) return;
             renderResult(state, result);
         }).catch(function (err) {
