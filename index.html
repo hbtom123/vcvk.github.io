@@ -1,696 +1,119 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>创新空间 | 欢迎</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-color: #2563eb;
-            --secondary-color: #7c3aed;
-            --accent-color: #f59e0b;
-            --text-color: #1f2937;
-            --light-text: #f9fafb;
-            --background: #ffffff;
-            --dark-background: #111827;
-            --transition: all 0.3s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background-color: var(--background);
-            color: var(--text-color);
-            overflow-x: hidden;
-        }
-
-        .dark-mode {
-            --text-color: #f9fafb;
-            --light-text: #1f2937;
-            --background: #111827;
-            --dark-background: #1f2937;
-        }
-
-        .theme-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 100;
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border: none;
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: var(--transition);
-        }
-
-        .theme-toggle:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
-        }
-
-        .theme-toggle i {
-            font-size: 1.5rem;
-            color: var(--text-color);
-        }
-
-        header {
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .background-shapes {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-        }
-
-        .shape {
-            position: absolute;
-            border-radius: 50%;
-            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
-            opacity: 0.1;
-            animation: float 15s infinite ease-in-out;
-        }
-
-        .shape:nth-child(1) {
-            width: 300px;
-            height: 300px;
-            top: -150px;
-            left: -100px;
-            animation-delay: 0s;
-        }
-
-        .shape:nth-child(2) {
-            width: 200px;
-            height: 200px;
-            top: 50%;
-            right: -100px;
-            animation-delay: 2s;
-        }
-
-        .shape:nth-child(3) {
-            width: 150px;
-            height: 150px;
-            bottom: -50px;
-            left: 30%;
-            animation-delay: 4s;
-        }
-
-        .shape:nth-child(4) {
-            width: 80px;
-            height: 80px;
-            top: 20%;
-            left: 10%;
-            animation-delay: 6s;
-        }
-
-        .shape:nth-child(5) {
-            width: 120px;
-            height: 120px;
-            bottom: 20%;
-            right: 15%;
-            animation-delay: 8s;
-        }
-
-        @keyframes float {
-            0% {
-                transform: translateY(0) rotate(0deg);
-            }
-            50% {
-                transform: translateY(-20px) rotate(180deg);
-            }
-            100% {
-                transform: translateY(0) rotate(360deg);
-            }
-        }
-
-        .content {
-            text-align: center;
-            max-width: 800px;
-            z-index: 1;
-        }
-
-        .logo {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 2rem;
-            position: relative;
-            display: inline-block;
-        }
-
-        .logo::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.5s ease;
-        }
-
-        .logo:hover::after {
-            transform: scaleX(1);
-        }
-
-        h1 {
-            font-size: 4rem;
-            font-weight: 800;
-            margin-bottom: 1.5rem;
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color), var(--accent-color));
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 1s ease forwards;
-        }
-
-        .subtitle {
-            font-size: 1.5rem;
-            line-height: 1.6;
-            margin-bottom: 3rem;
-            color: var(--text-color);
-            opacity: 0.9;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 1s ease 0.3s forwards;
-        }
-
-        @keyframes fadeInUp {
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        .cta-container {
-            display: flex;
-            gap: 1rem;
-            margin-bottom: 3rem;
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 1s ease 0.6s forwards;
-        }
-
-        .cta-button {
-            padding: 1rem 2rem;
-            border-radius: 50px;
-            font-size: 1rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: var(--transition);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .primary-button {
-            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
-            color: white;
-            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
-        }
-
-        .primary-button:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
-        }
-
-        .secondary-button {
-            background: transparent;
-            color: var(--text-color);
-            border: 2px solid var(--primary-color);
-        }
-
-        .secondary-button:hover {
-            background: rgba(37, 99, 235, 0.1);
-            transform: translateY(-3px);
-        }
-
-        .contact-info {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            padding: 1.5rem 2rem;
-            border-radius: 16px;
-            display: inline-flex;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            transition: var(--transition);
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 1s ease 0.9s forwards;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .dark-mode .contact-info {
-            background: rgba(31, 41, 55, 0.5);
-        }
-
-        .contact-info:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
-        }
-
-        .contact-info i {
-            font-size: 1.5rem;
-            color: var(--primary-color);
-        }
-
-        .contact-info a {
-            color: var(--text-color);
-            text-decoration: none;
-            font-weight: 500;
-            transition: var(--transition);
-        }
-
-        .contact-info a:hover {
-            color: var(--primary-color);
-        }
-
-        .scroll-indicator {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 0.5rem;
-            opacity: 0;
-            animation: fadeIn 1s ease 1.2s forwards;
-        }
-
-        .scroll-indicator p {
-            font-size: 0.9rem;
-            opacity: 0.7;
-        }
-
-        .scroll-indicator .mouse {
-            width: 30px;
-            height: 50px;
-            border: 2px solid var(--text-color);
-            border-radius: 20px;
-            display: flex;
-            justify-content: center;
-            padding-top: 10px;
-        }
-
-        .scroll-indicator .wheel {
-            width: 4px;
-            height: 8px;
-            background-color: var(--text-color);
-            border-radius: 2px;
-            animation: scroll 1.5s infinite;
-        }
-
-        @keyframes scroll {
-            0% {
-                transform: translateY(0);
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(15px);
-                opacity: 0;
-            }
-        }
-
-        @keyframes fadeIn {
-            to {
-                opacity: 1;
-            }
-        }
-
-        section {
-            padding: 6rem 2rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .features {
-            background-color: var(--background);
-            position: relative;
-        }
-
-        .section-title {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin-bottom: 3rem;
-            text-align: center;
-            color: var(--text-color);
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-            max-width: 1200px;
-            width: 100%;
-        }
-
-        .feature-card {
-            background: var(--background);
-            border-radius: 16px;
-            padding: 2rem;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-            transition: var(--transition);
-            position: relative;
-            overflow: hidden;
-            z-index: 1;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .dark-mode .feature-card {
-            background: var(--dark-background);
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
-            opacity: 0;
-            z-index: -1;
-            transition: var(--transition);
-        }
-
-        .feature-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
-        }
-
-        .feature-card:hover::before {
-            opacity: 0.05;
-        }
-
-        .feature-icon {
-            font-size: 2.5rem;
-            color: var(--primary-color);
-            margin-bottom: 1.5rem;
-        }
-
-        .feature-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1rem;
-            color: var(--text-color);
-        }
-
-        .feature-description {
-            font-size: 1rem;
-            line-height: 1.6;
-            color: var(--text-color);
-            opacity: 0.8;
-        }
-
-        footer {
-            background-color: var(--dark-background);
-            color: var(--light-text);
-            padding: 3rem 2rem;
-            text-align: center;
-        }
-
-        .footer-content {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .footer-logo {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--light-text);
-            margin-bottom: 1rem;
-        }
-
-        .footer-text {
-            font-size: 0.9rem;
-            opacity: 0.7;
-            margin-bottom: 2rem;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .social-link {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-        }
-
-        .social-link:hover {
-            background: var(--primary-color);
-            transform: translateY(-3px);
-        }
-
-        .social-link i {
-            color: var(--light-text);
-            font-size: 1.2rem;
-        }
-
-        .copyright {
-            font-size: 0.8rem;
-            opacity: 0.6;
-        }
-
-        /* 响应式设计 */
-        @media (max-width: 768px) {
-            h1 {
-                font-size: 2.5rem;
-            }
-            
-            .subtitle {
-                font-size: 1.1rem;
-            }
-            
-            .cta-container {
-                flex-direction: column;
-            }
-            
-            .feature-card {
-                padding: 1.5rem;
-            }
-            
-            .section-title {
-                font-size: 2rem;
-            }
-        }
-
-        @media (max-width: 480px) {
-            h1 {
-                font-size: 2rem;
-            }
-            
-            .logo {
-                font-size: 1.5rem;
-            }
-            
-            .contact-info {
-                padding: 1rem 1.5rem;
-            }
-        }
-    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>古典诗词</title>
+    <meta name="description" content="古典诗词 · 书法诗词：随机品读唐诗三百首、宋词三百首、诗经、楚辞名篇，点击切换主题与动效。" />
+    <meta property="og:title" content="古典诗词" />
+    <meta property="og:description" content="静读千年诗韵，品味文字之美" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai/lxgwwenkai-regular.css" />
+    <link rel="stylesheet" href="/fonts/ma-shan-zheng/ma-shan-zheng.css" />
+    <link rel="stylesheet" href="/css/calligraphy.css" />
 </head>
-<body>
-    <button class="theme-toggle" aria-label="切换深色/浅色模式">
-        <i class="fas fa-moon"></i>
-    </button>
+<body data-theme="morning" data-scene="bamboo" data-auto-rotate="true">
+    <main class="stage">
+        <div class="paper motion-float" id="paper" style="--max-chars: 7;">
+            <svg class="scene scene-bamboo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1260 1000 C1235 780 1260 520 1235 250" stroke-width="7"/>
+                    <path d="M1360 1000 C1340 760 1350 500 1330 210" stroke-width="4"/>
+                    <path d="M1175 1000 C1160 820 1170 620 1150 430" stroke-width="3"/>
+                    <path d="M1228 720 L1275 720 M1235 570 L1285 568 M1242 430 L1290 428 M1250 300 L1292 300 M1330 640 L1375 640 M1340 480 L1385 480 M1348 340 L1392 340 M1150 760 L1190 760 M1155 610 L1195 610" stroke-width="2" opacity=".7"/>
+                </g>
+                <g fill="currentColor">
+                    <path d="M1245 540 C1180 480 1100 470 1035 500 C1100 520 1180 535 1245 560 Z" opacity=".75"/>
+                    <path d="M1255 500 C1320 450 1400 450 1465 485 C1400 505 1320 515 1255 520 Z" opacity=".6"/>
+                    <path d="M1240 390 C1180 340 1110 330 1050 355 C1110 375 1180 390 1240 410 Z" opacity=".7"/>
+                    <path d="M1250 350 C1310 300 1380 300 1440 330 C1380 350 1310 360 1250 370 Z" opacity=".55"/>
+                    <path d="M1340 470 C1280 420 1210 410 1150 435 C1210 455 1280 470 1340 490 Z" opacity=".5"/>
+                    <path d="M1350 430 C1410 380 1480 380 1540 410 C1480 430 1410 440 1350 450 Z" opacity=".45"/>
+                    <path d="M1160 610 C1100 560 1020 550 960 575 C1020 595 1100 610 1160 630 Z" opacity=".35"/>
+                </g>
+            </svg>
+            <svg class="scene scene-landscape" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                        <stop offset="1" stop-color="currentColor" stop-opacity=".22"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="1240" cy="220" r="78" fill="currentColor" opacity=".13"/>
+                <path d="M0 760 C180 640 320 680 480 570 C620 470 760 520 900 610 C1060 710 1240 590 1420 650 C1500 675 1560 700 1600 720 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".27"/>
+                <path d="M0 840 C230 760 360 800 540 720 C700 650 880 700 1040 780 C1220 870 1400 760 1600 800 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".17"/>
+                <path d="M0 910 C260 870 430 890 620 850 C820 810 980 850 1160 890 C1340 930 1480 890 1600 900 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".1"/>
+                <ellipse cx="760" cy="610" rx="620" ry="42" fill="url(#mist)" opacity=".55"/>
+                <path d="M180 600 C430 560 620 575 820 540 M920 650 C1120 610 1300 630 1480 595" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".12"/>
+            </svg>
+            <svg class="scene scene-pine" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1600 260 C1460 300 1330 360 1200 470" stroke-width="6"/>
+                    <path d="M1390 340 C1320 300 1240 280 1160 290" stroke-width="2.5"/>
+                    <path d="M1290 400 C1220 360 1140 340 1060 350" stroke-width="2.5"/>
+                    <path d="M1480 300 C1410 260 1330 240 1250 250" stroke-width="2.5"/>
+                    <path d="M1200 470 C1150 520 1110 580 1090 650" stroke-width="2"/>
+                </g>
+                <g fill="currentColor" opacity=".55">
+                    <path d="M1160 290 C1110 260 1050 250 1000 270 C1050 290 1110 305 1160 310 Z"/>
+                    <path d="M1160 300 C1120 280 1060 280 1010 300 C1060 315 1115 320 1160 318 Z" opacity=".7"/>
+                    <path d="M1060 350 C1010 320 950 320 900 340 C950 360 1010 370 1060 370 Z"/>
+                    <path d="M1060 360 C1020 345 960 345 920 365 C960 380 1015 382 1060 378 Z" opacity=".65"/>
+                    <path d="M1250 250 C1200 220 1140 215 1090 235 C1140 255 1200 265 1250 270 Z"/>
+                    <path d="M1250 260 C1210 245 1150 245 1110 265 C1150 280 1210 282 1250 278 Z" opacity=".62"/>
+                    <path d="M1390 330 C1340 300 1280 295 1230 315 C1280 335 1340 345 1390 350 Z" opacity=".8"/>
+                    <path d="M1200 460 C1150 430 1090 430 1040 450 C1090 470 1150 480 1200 480 Z" opacity=".65"/>
+                    <path d="M1090 650 C1050 620 990 620 940 640 C990 660 1050 670 1090 670 Z" opacity=".45"/>
+                </g>
+            </svg>
+            <div class="paper-inner">
+                <div class="poem" id="poem" aria-label="诗词书法"></div>
+                <aside class="side" aria-label="诗文信息">
+                    <div class="side-title" id="title"></div>
+                    <div class="side-author" id="author"></div>
+                </aside>
+            </div>
 
-    <header>
-        <div class="background-shapes">
-            <div class="shape"></div>
-            <div class="shape"></div>
-            <div class="shape"></div>
-            <div class="shape"></div>
-            <div class="shape"></div>
+            <button class="page-arrow prev" id="prev-page" type="button" aria-label="上一页">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+            </button>
+            <button class="page-arrow next" id="next-page" type="button" aria-label="下一页">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+            </button>
+            <div class="page-status" id="page-status" aria-live="polite"></div>
+
+            <form class="search-dock" method="get" action="/search" role="search">
+                <input type="search" name="q" placeholder="搜索" aria-label="搜索诗词"
+                       autocomplete="off" spellcheck="false" />
+            </form>
+            <a class="home-seal" href="/" aria-label="返回首页">诗</a>
         </div>
+    </main>
 
-        <div class="content">
-            <div class="logo">创新空间</div>
-            <h1>探索无限可能</h1>
-            <p class="subtitle">欢迎来到我们的创意世界，这里是梦想与技术交汇的地方。我们致力于打造卓越的体验，引领未来的发展方向。</p>
-            
-            <div class="cta-container">
-                <a href="#features" class="cta-button primary-button">
-                    <i class="fas fa-rocket"></i> 了解更多
-                </a>
-                <a href="#contact" class="cta-button secondary-button">
-                    <i class="fas fa-paper-plane"></i> 联系我们
-                </a>
-            </div>
-            
-            <div class="contact-info">
-                <i class="fas fa-envelope"></i>
-                <a href="mailto:hbtony@aliyun.com">hbtony@aliyun.com</a>
-            </div>
-        </div>
-
-        <div class="scroll-indicator">
-            <p>向下滚动</p>
-            <div class="mouse">
-                <div class="wheel"></div>
-            </div>
-        </div>
-    </header>
-
-    <section id="features" class="features">
-        <h2 class="section-title">我们的特色</h2>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-paint-brush"></i>
-                </div>
-                <h3 class="feature-title">创意设计</h3>
-                <p class="feature-description">我们提供独特而富有创意的设计方案，帮助您的品牌脱颖而出，给用户留下深刻印象。</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-code"></i>
-                </div>
-                <h3 class="feature-title">技术创新</h3>
-                <p class="feature-description">采用最前沿的技术和开发方法，确保您的产品具有卓越的性能和用户体验。</p>
-            </div>
-            
-            <div class="feature-card">
-                <div class="feature-icon">
-                    <i class="fas fa-chart-line"></i>
-                </div>
-                <h3 class="feature-title">增长策略</h3>
-                <p class="feature-description">制定有效的增长策略，帮助您的业务实现可持续发展，达到预期的目标。</p>
-            </div>
-        </div>
-    </section>
-
-    <footer>
-        <div class="footer-content">
-            <div class="footer-logo">创新空间</div>
-            <p class="footer-text">感谢您的访问，期待与您合作共创美好未来。</p>
-            
-            <div class="social-links">
-                <a href="#" class="social-link" aria-label="微信">
-                    <i class="fab fa-weixin"></i>
-                </a>
-                <a href="#" class="social-link" aria-label="微博">
-                    <i class="fab fa-weibo"></i>
-                </a>
-                <a href="#" class="social-link" aria-label="GitHub">
-                    <i class="fab fa-github"></i>
-                </a>
-                <a href="#" class="social-link" aria-label="LinkedIn">
-                    <i class="fab fa-linkedin"></i>
-                </a>
-            </div>
-            
-            <p class="copyright">&copy; 2023 创新空间. 保留所有权利.</p>
-        </div>
-    </footer>
-
+    <script src="/data/home-poems.js"></script>
     <script>
-        // 深色/浅色模式切换
-        const themeToggle = document.querySelector('.theme-toggle');
-        const body = document.body;
-        const themeIcon = document.querySelector('.theme-toggle i');
-
-        // 检查本地存储中的主题偏好
-        const savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'dark') {
-            body.classList.add('dark-mode');
-            themeIcon.classList.replace('fa-moon', 'fa-sun');
-        }
-
-        themeToggle.addEventListener('click', () => {
-            body.classList.toggle('dark-mode');
-            
-            // 更新图标
-            if (body.classList.contains('dark-mode')) {
-                themeIcon.classList.replace('fa-moon', 'fa-sun');
-                localStorage.setItem('theme', 'dark');
-            } else {
-                themeIcon.classList.replace('fa-sun', 'fa-moon');
-                localStorage.setItem('theme', 'light');
+        (function () {
+            var pool = window.SC_HOME_POEMS || [];
+            window.SC_HOME_POOL = pool;
+            var poem = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+            if (!poem) {
+                poem = { id: 0, title: '', author: '', lines: ['此中有真意', '欲辨已忘言'] };
             }
-        });
-
-        // 平滑滚动
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                const targetId = this.getAttribute('href');
-                const targetElement = document.querySelector(targetId);
-                
-                if (targetElement) {
-                    window.scrollTo({
-                        top: targetElement.offsetTop,
-                        behavior: 'smooth'
-                    });
-                }
+            var maxLen = 7;
+            (poem.lines || []).forEach(function (line) {
+                if (line.length > maxLen) maxLen = line.length;
             });
-        });
-
-        // 滚动动画
-        const observerOptions = {
-            threshold: 0.1
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
-            });
-        }, observerOptions);
-
-        // 观察特性卡片
-        document.querySelectorAll('.feature-card').forEach(card => {
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(20px)';
-            card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
-            observer.observe(card);
-        });
+            var paper = document.getElementById('paper');
+            if (paper) paper.style.setProperty('--max-chars', maxLen);
+            document.title = poem.title ? (poem.title + ' · 古典诗词') : '古典诗词';
+            var data = document.createElement('script');
+            data.type = 'application/json';
+            data.id = 'poem-data';
+            data.textContent = JSON.stringify({ id: poem.id, title: poem.title, author: poem.author, lines: poem.lines });
+            document.body.appendChild(data);
+        })();
     </script>
+    <script src="/lib/opencc/t2cn.js"></script>
+    <script src="/js/calligraphy.js"></script>
 </body>
-</html> 
+</html>

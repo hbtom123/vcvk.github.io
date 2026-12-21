@@ -1,0 +1,215 @@
+.search-sheet {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    padding: 56px 68px 64px;
+    pointer-events: none;
+}
+
+body:not(.has-query) .search-sheet {
+    justify-content: center;
+}
+
+body.has-query .search-sheet {
+    justify-content: flex-start;
+}
+
+.search-form-wrap {
+    width: min(680px, 100%);
+    margin: 0 auto;
+    pointer-events: auto;
+}
+
+.search-brand {
+    margin-bottom: 20px;
+    color: var(--muted);
+    font-family: var(--kai);
+    font-size: 0.76rem;
+    letter-spacing: 0.42em;
+    opacity: 0.55;
+}
+
+.search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--line);
+    transition: border-color 0.3s ease;
+}
+
+.search-form:focus-within {
+    border-bottom-color: color-mix(in srgb, var(--ink) 32%, transparent);
+}
+
+.search-form input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 2px;
+    border: 0;
+    background: transparent;
+    outline: none;
+    color: var(--ink);
+    font-family: var(--kai);
+    font-size: 1.26rem;
+    letter-spacing: 0.06em;
+    appearance: none;
+}
+
+.search-form input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.search-form input::placeholder {
+    color: var(--muted);
+    opacity: 0.45;
+}
+
+.search-form button {
+    flex: none;
+    padding: 6px 2px 6px 10px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-family: var(--kai);
+    font-size: 0.9rem;
+    letter-spacing: 0.28em;
+    cursor: pointer;
+    opacity: 0.75;
+    transition: color 0.25s ease, opacity 0.25s ease;
+}
+
+.search-form button:hover,
+.search-form button:focus-visible {
+    color: var(--ink);
+    opacity: 1;
+}
+
+.search-output {
+    width: min(720px, 100%);
+    flex: 1;
+    min-height: 0;
+    margin: 28px auto 0;
+    padding: 0 6px 36px;
+    overflow-y: auto;
+    pointer-events: auto;
+    scrollbar-width: none;
+}
+
+body:not(.has-query) .search-output {
+    display: none;
+}
+
+.search-output::-webkit-scrollbar {
+    display: none;
+}
+
+.sr-summary {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 0.76rem;
+    letter-spacing: 0.1em;
+    opacity: 0.75;
+}
+
+.sr-empty {
+    margin: 24px 0 0;
+    color: var(--muted);
+    font-family: var(--kai);
+    font-size: 0.94rem;
+    opacity: 0.7;
+}
+
+.sr-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sr-item {
+    padding: 15px 0 13px;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
+}
+
+.sr-link {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.sr-title {
+    font-family: var(--kai);
+    font-size: 1.04rem;
+    letter-spacing: 0.04em;
+}
+
+.sr-link:hover .sr-title {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ink) 24%, transparent);
+    text-underline-offset: 5px;
+}
+
+.sr-author {
+    flex: none;
+    color: var(--muted);
+    font-size: 0.76rem;
+    opacity: 0.82;
+    white-space: nowrap;
+}
+
+.sr-title {
+    line-height: 1.55;
+}
+
+.sr-snippet {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 0.77rem;
+    line-height: 1.8;
+    opacity: 0.72;
+}
+
+.sr-pager {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 24px 0 10px;
+    color: var(--muted);
+    font-size: 0.76rem;
+}
+
+.sr-pager a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.sr-pager a:hover {
+    color: var(--ink);
+}
+
+.sr-pager .disabled {
+    opacity: 0.35;
+}
+
+@media (max-width: 700px) {
+    .search-sheet {
+        padding: 40px 22px 52px;
+    }
+
+    .search-form input {
+        font-size: 1.1rem;
+    }
+
+    .search-output {
+        margin-top: 22px;
+        padding: 0 2px 28px;
+    }
+
+    .sr-title {
+        font-size: 0.98rem;
+    }
+}

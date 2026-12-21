@@ -1,0 +1,369 @@
+:root {
+    --ink: #203028;
+    --ink-muted: #6e7e73;
+    --ink-line: #d4e3d7;
+    --ink-paper: #fbfdf9;
+    --ink-page: #edf6ee;
+    --kai: "STXingkai", "华文行楷", "LXGW WenKai", "STKaiti", "华文楷体", "KaiTi", serif;
+}
+
+body.ink-pages {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 50% -8%, rgba(255, 255, 255, 0.92) 0, transparent 46%),
+        radial-gradient(circle at 88% 94%, rgba(109, 152, 120, 0.08), transparent 40%),
+        var(--ink-page);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.ink-pages a {
+    color: var(--ink);
+}
+
+.ink-pages .container {
+    width: 100%;
+    max-width: 1040px;
+    padding: 0 28px;
+}
+
+.ink-pages .site-header {
+    border-bottom: 0;
+    background: transparent;
+    padding-top: 10px;
+}
+
+.ink-pages .header-inner {
+    min-height: 62px;
+}
+
+.ink-pages .brand {
+    color: var(--ink);
+    font-family: var(--kai);
+    font-size: 1.5rem;
+    letter-spacing: 0.28em;
+    opacity: 0.92;
+}
+
+.ink-pages .main-nav {
+    gap: 22px;
+    font-family: var(--kai);
+    font-size: 0.84rem;
+    letter-spacing: 0.16em;
+}
+
+.ink-pages .main-nav a {
+    color: var(--ink-muted);
+    opacity: 0.76;
+    transition: opacity 0.25s ease, color 0.25s ease;
+}
+
+.ink-pages .main-nav a:hover {
+    color: var(--ink);
+    opacity: 1;
+}
+
+.ink-pages .variant-switch {
+    display: inline-flex;
+    gap: 2px;
+    border: 0;
+    background: transparent;
+}
+
+.ink-pages .variant-switch button {
+    padding: 3px 6px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--kai);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    opacity: 0.6;
+    cursor: pointer;
+    transition: opacity 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.ink-pages .variant-switch button + button {
+    border-left: 0;
+}
+
+.ink-pages .variant-switch button:hover {
+    color: var(--ink);
+    opacity: 1;
+}
+
+.ink-pages .variant-switch button.active {
+    background: transparent;
+    border-bottom-color: rgba(32, 48, 40, 0.42);
+    color: var(--ink);
+    opacity: 1;
+}
+
+.ink-pages .main-content {
+    position: relative;
+    max-width: 1040px;
+    margin: 6px auto 42px;
+    padding: 58px 66px 76px;
+    border: 1px solid var(--ink-line);
+    border-radius: 6px;
+    background:
+        radial-gradient(circle at 22% 12%, rgba(255, 255, 255, 0.95), transparent 40%),
+        radial-gradient(circle at 78% 88%, rgba(109, 152, 120, 0.06), transparent 44%),
+        repeating-linear-gradient(0deg, rgba(45, 75, 52, 0.02) 0 1px, transparent 1px 3px),
+        var(--ink-paper);
+    box-shadow:
+        0 20px 60px rgba(50, 80, 60, 0.12),
+        0 2px 8px rgba(50, 80, 60, 0.07);
+}
+
+.ink-pages .main-content::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(212, 227, 215, 0.6);
+    pointer-events: none;
+}
+
+.ink-pages .site-footer {
+    border-top: 0;
+    padding: 4px 0 26px;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+    opacity: 0.7;
+}
+
+.ink-pages .site-footer a {
+    color: var(--ink-muted);
+}
+
+.ink-pages .eyebrow {
+    color: var(--ink-muted);
+    font-size: 0.68rem;
+    letter-spacing: 0.42em;
+    opacity: 0.72;
+    margin-bottom: 12px;
+}
+
+.ink-pages .page-head {
+    margin-bottom: 34px;
+}
+
+.ink-pages .page-head h1 {
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-family: var(--kai);
+    font-size: clamp(2rem, 3.6vw, 2.9rem);
+    font-weight: 400;
+    letter-spacing: 0.08em;
+}
+
+.ink-pages .page-head p {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    letter-spacing: 0.06em;
+    opacity: 0.8;
+}
+
+.ink-pages .section {
+    margin-top: 40px;
+}
+
+.ink-pages .section-head {
+    border-bottom: 1px solid rgba(212, 227, 215, 0.75);
+    padding-bottom: 9px;
+    margin-bottom: 6px;
+}
+
+.ink-pages .section-head h2 {
+    color: var(--ink);
+    font-family: var(--kai);
+    font-size: 1.12rem;
+    font-weight: 400;
+    letter-spacing: 0.28em;
+}
+
+.ink-pages .collection-list li {
+    border-bottom: 1px solid rgba(212, 227, 215, 0.55);
+}
+
+.ink-pages .collection-list a {
+    padding: 15px 2px;
+    color: var(--ink);
+}
+
+.ink-pages .collection-name {
+    font-family: var(--kai);
+    font-size: 1.14rem;
+    letter-spacing: 0.08em;
+}
+
+.ink-pages .collection-list a:hover .collection-name {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(32, 48, 40, 0.22);
+    text-underline-offset: 5px;
+}
+
+.ink-pages .collection-meta,
+.ink-pages .collection-desc {
+    color: var(--ink-muted);
+    font-size: 0.76rem;
+    opacity: 0.78;
+}
+
+.ink-pages .breadcrumb {
+    color: var(--ink-muted);
+    font-size: 0.74rem;
+    margin-bottom: 26px;
+    opacity: 0.75;
+}
+
+.ink-pages .breadcrumb a {
+    color: var(--ink-muted);
+}
+
+.ink-pages .breadcrumb span {
+    color: rgba(32, 48, 40, 0.25);
+    margin: 0 7px;
+}
+
+.ink-pages .search-form {
+    gap: 10px;
+    margin: 24px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--ink-line);
+}
+
+.ink-pages .search-form input {
+    padding: 6px 2px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--kai);
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+}
+
+.ink-pages .search-form input::placeholder {
+    color: var(--ink-muted);
+    opacity: 0.5;
+}
+
+.ink-pages .search-form button {
+    padding: 6px 4px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: var(--kai);
+    font-size: 0.84rem;
+    letter-spacing: 0.26em;
+    opacity: 0.8;
+}
+
+.ink-pages .search-form button:hover {
+    color: var(--ink);
+}
+
+.ink-pages .volume-form {
+    margin: 18px 0;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid rgba(212, 227, 215, 0.55);
+    background: transparent;
+}
+
+.ink-pages .volume-form label {
+    color: var(--ink-muted);
+    font-family: var(--kai);
+    letter-spacing: 0.18em;
+}
+
+.ink-pages .volume-form select {
+    padding: 4px 6px;
+    border: 1px solid var(--ink-line);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--kai);
+}
+
+.ink-pages .poem-list li {
+    border-bottom: 1px solid rgba(212, 227, 215, 0.55);
+}
+
+.ink-pages .poem-list a {
+    padding: 12px 2px;
+    color: var(--ink);
+}
+
+.ink-pages .poem-list-title {
+    font-family: var(--kai);
+    font-size: 1.02rem;
+    letter-spacing: 0.06em;
+}
+
+.ink-pages .poem-list a:hover .poem-list-title {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: rgba(32, 48, 40, 0.22);
+    text-underline-offset: 5px;
+}
+
+.ink-pages .poem-list-author {
+    color: var(--ink-muted);
+    font-size: 0.76rem;
+    opacity: 0.82;
+}
+
+.ink-pages .pager {
+    padding: 26px 0 6px;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+}
+
+.ink-pages .pager a {
+    color: var(--ink-muted);
+}
+
+.ink-pages .pager a:hover {
+    color: var(--ink);
+}
+
+.ink-pages .disabled {
+    color: rgba(32, 48, 40, 0.22);
+}
+
+@media (max-width: 720px) {
+    .ink-pages .container {
+        padding: 0 14px;
+    }
+
+    .ink-pages .main-content {
+        margin: 2px auto 28px;
+        padding: 34px 22px 44px;
+        border-radius: 4px;
+    }
+
+    .ink-pages .main-content::before {
+        inset: 8px;
+    }
+
+    .ink-pages .brand {
+        font-size: 1.24rem;
+        letter-spacing: 0.2em;
+    }
+
+    .ink-pages .main-nav {
+        gap: 14px;
+        font-size: 0.76rem;
+    }
+
+    .ink-pages .page-head h1 {
+        font-size: 1.9rem;
+    }
+}

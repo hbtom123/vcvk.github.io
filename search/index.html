@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>搜索 · 古典诗词</title>
+    <meta name="description" content="古典诗词搜索：按诗名、作者或诗句检索。" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/css/poetry-static.css" />
+    <link rel="stylesheet" href="/fonts/lxgw-wenkai/lxgwwenkai-regular.css" />
+    <link rel="stylesheet" href="/fonts/ma-shan-zheng/ma-shan-zheng.css" />
+    <link rel="stylesheet" href="/css/calligraphy.css" />
+    <link rel="stylesheet" href="/css/search.css" />
+</head>
+<body class="" data-theme="morning" data-scene="bamboo">
+    <main class="stage">
+        <div class="paper" id="paper">
+            <svg class="scene scene-bamboo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1260 1000 C1235 780 1260 520 1235 250" stroke-width="7"/>
+                    <path d="M1360 1000 C1340 760 1350 500 1330 210" stroke-width="4"/>
+                    <path d="M1175 1000 C1160 820 1170 620 1150 430" stroke-width="3"/>
+                    <path d="M1228 720 L1275 720 M1235 570 L1285 568 M1242 430 L1290 428 M1250 300 L1292 300 M1330 640 L1375 640 M1340 480 L1385 480 M1348 340 L1392 340 M1150 760 L1190 760 M1155 610 L1195 610" stroke-width="2" opacity=".7"/>
+                </g>
+                <g fill="currentColor">
+                    <path d="M1245 540 C1180 480 1100 470 1035 500 C1100 520 1180 535 1245 560 Z" opacity=".75"/>
+                    <path d="M1255 500 C1320 450 1400 450 1465 485 C1400 505 1320 515 1255 520 Z" opacity=".6"/>
+                    <path d="M1240 390 C1180 340 1110 330 1050 355 C1110 375 1180 390 1240 410 Z" opacity=".7"/>
+                    <path d="M1250 350 C1310 300 1380 300 1440 330 C1380 350 1310 360 1250 370 Z" opacity=".55"/>
+                    <path d="M1340 470 C1280 420 1210 410 1150 435 C1210 455 1280 470 1340 490 Z" opacity=".5"/>
+                    <path d="M1350 430 C1410 380 1480 380 1540 410 C1480 430 1410 440 1350 450 Z" opacity=".45"/>
+                    <path d="M1160 610 C1100 560 1020 550 960 575 C1020 595 1100 610 1160 630 Z" opacity=".35"/>
+                </g>
+            </svg>
+            <svg class="scene scene-landscape" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <defs>
+                    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="currentColor" stop-opacity="0"/>
+                        <stop offset="1" stop-color="currentColor" stop-opacity=".22"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="1240" cy="220" r="78" fill="currentColor" opacity=".13"/>
+                <path d="M0 760 C180 640 320 680 480 570 C620 470 760 520 900 610 C1060 710 1240 590 1420 650 C1500 675 1560 700 1600 720 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".27"/>
+                <path d="M0 840 C230 760 360 800 540 720 C700 650 880 700 1040 780 C1220 870 1400 760 1600 800 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".17"/>
+                <path d="M0 910 C260 870 430 890 620 850 C820 810 980 850 1160 890 C1340 930 1480 890 1600 900 L1600 1000 L0 1000 Z" fill="currentColor" opacity=".1"/>
+                <ellipse cx="760" cy="610" rx="620" ry="42" fill="url(#mist)" opacity=".55"/>
+                <path d="M180 600 C430 560 620 575 820 540 M920 650 C1120 610 1300 630 1480 595" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".12"/>
+            </svg>
+            <svg class="scene scene-pine" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1600 260 C1460 300 1330 360 1200 470" stroke-width="6"/>
+                    <path d="M1390 340 C1320 300 1240 280 1160 290" stroke-width="2.5"/>
+                    <path d="M1290 400 C1220 360 1140 340 1060 350" stroke-width="2.5"/>
+                    <path d="M1480 300 C1410 260 1330 240 1250 250" stroke-width="2.5"/>
+                    <path d="M1200 470 C1150 520 1110 580 1090 650" stroke-width="2"/>
+                </g>
+                <g fill="currentColor" opacity=".55">
+                    <path d="M1160 290 C1110 260 1050 250 1000 270 C1050 290 1110 305 1160 310 Z"/>
+                    <path d="M1160 300 C1120 280 1060 280 1010 300 C1060 315 1115 320 1160 318 Z" opacity=".7"/>
+                    <path d="M1060 350 C1010 320 950 320 900 340 C950 360 1010 370 1060 370 Z"/>
+                    <path d="M1060 360 C1020 345 960 345 920 365 C960 380 1015 382 1060 378 Z" opacity=".65"/>
+                    <path d="M1250 250 C1200 220 1140 215 1090 235 C1140 255 1200 265 1250 270 Z"/>
+                    <path d="M1250 260 C1210 245 1150 245 1110 265 C1150 280 1210 282 1250 278 Z" opacity=".62"/>
+                    <path d="M1390 330 C1340 300 1280 295 1230 315 C1280 335 1340 345 1390 350 Z" opacity=".8"/>
+                    <path d="M1200 460 C1150 430 1090 430 1040 450 C1090 470 1150 480 1200 480 Z" opacity=".65"/>
+                    <path d="M1090 650 C1050 620 990 620 940 640 C990 660 1050 670 1090 670 Z" opacity=".45"/>
+                </g>
+            </svg>
+
+            <div class="search-sheet">
+                <div class="search-form-wrap">
+                    <div class="search-brand">古典诗词</div>
+                    <form class="search-form" method="get" action="/search/" role="search">
+                        <input type="search" name="q" value="" placeholder="搜索诗名、作者或诗句"
+                               autocomplete="off" spellcheck="false" autofocus />
+                        <button type="submit">搜索</button>
+                    </form>
+                </div>
+                <div class="search-output" id="search-output"></div>
+            </div>
+
+            <a class="home-seal" href="/" aria-label="返回首页">诗</a>
+        </div>
+    </main>
+
+    <script src="/lib/opencc/t2cn.js"></script>
+    <script>
+        (function () {
+            var themes = [
+                { key: 'morning', scene: 'bamboo' },
+                { key: 'shan', scene: 'landscape' },
+                { key: 'rice', scene: 'both' },
+                { key: 'pine', scene: 'pine' },
+                { key: 'snow', scene: 'landscape' },
+                { key: 'nightink', scene: 'bamboo' },
+                { key: 'nightmoon', scene: 'landscape' },
+                { key: 'starry', scene: 'both' },
+                { key: 'candle', scene: 'pine' }
+            ];
+
+            var themeIndex = 0;
+
+            function defaultThemeKey() {
+                var hour = new Date().getHours();
+                return (hour >= 6 && hour < 18) ? 'morning' : 'nightink';
+            }
+
+            function applyTheme(index, persist) {
+                themeIndex = (index + themes.length) % themes.length;
+                var theme = themes[themeIndex];
+                document.body.dataset.theme = theme.key;
+                document.body.dataset.scene = theme.scene;
+                if (persist) {
+                    try {
+                        localStorage.setItem('sc_calligraphy_theme', theme.key);
+                    } catch (error) {
+                        // Ignore private-mode storage failures.
+                    }
+                }
+            }
+
+            var savedKey = null;
+            try {
+                savedKey = localStorage.getItem('sc_calligraphy_theme');
+            } catch (error) {
+                savedKey = null;
+            }
+            var initialKey = savedKey || defaultThemeKey();
+            var savedIndex = themes.findIndex(function (item) { return item.key === initialKey; });
+            applyTheme(savedIndex >= 0 ? savedIndex : 0, false);
+
+            var themeAnimating = false;
+
+            function switchTheme(index) {
+                var apply = function () {
+                    applyTheme(index, true);
+                };
+
+                if (themeAnimating
+                    || typeof document.startViewTransition !== 'function'
+                    || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    apply();
+                    return;
+                }
+
+                themeAnimating = true;
+                try {
+                    var transition = document.startViewTransition(apply);
+                    transition.finished.finally(function () { themeAnimating = false; });
+                } catch (error) {
+                    themeAnimating = false;
+                    apply();
+                }
+            }
+
+            document.body.addEventListener('click', function (event) {
+                if (event.target.closest('.search-form-wrap, .search-output, .home-seal')) {
+                    return;
+                }
+                switchTheme(themeIndex + 1);
+            });
+
+            var output = document.getElementById('search-output');
+            if (output && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+                try {
+                    var converter = window.OpenCC.Converter({ from: 't', to: 'cn' });
+                    var walker = document.createTreeWalker(output, NodeFilter.SHOW_TEXT);
+                    var nodes = [];
+                    while (walker.nextNode()) {
+                        nodes.push(walker.currentNode);
+                    }
+                    nodes.forEach(function (node) {
+                        var converted = converter(node.nodeValue);
+                        if (converted !== node.nodeValue) {
+                            node.nodeValue = converted;
+                        }
+                    });
+                } catch (error) {
+                    // Leave the original text when conversion is unavailable.
+                }
+            }
+        })();
+    </script>
+    <script src="/js/poetry-common.js"></script>
+    <script src="/js/search-page.js"></script>
+</body>
+</html>
