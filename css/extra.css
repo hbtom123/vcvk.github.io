@@ -1,46 +1,4 @@
-/* 静态版补充样式：简繁切换浮层、单篇页操作栏 / 面板、文集页码跳转 */
-
-/* 简繁切换浮层（书法页：首页 / 单篇页） */
-.variant-dock {
-    position: fixed;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 30;
-    display: inline-flex;
-    gap: 2px;
-    padding: 3px 5px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--paper, #fff) 74%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink, #203028) 10%, transparent);
-    opacity: 0.42;
-    transition: opacity 0.25s ease;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-}
-.variant-dock:hover,
-.variant-dock:focus-within {
-    opacity: 0.95;
-}
-.variant-dock button {
-    border: 0;
-    background: transparent;
-    color: var(--muted, #6e7e73);
-    font-family: var(--kai, "LXGW WenKai", "STKaiti", serif);
-    font-size: 0.74rem;
-    letter-spacing: 0.04em;
-    padding: 2px 8px;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: color 0.2s ease, background 0.2s ease;
-}
-.variant-dock button:hover {
-    color: var(--ink, #203028);
-}
-.variant-dock button.active {
-    color: var(--ink, #203028);
-    background: color-mix(in srgb, var(--ink, #203028) 10%, transparent);
-}
+/* 静态版补充样式：单篇页操作栏 / 面板、文集页码跳转 */
 
 /* 单篇页底部操作栏（复制 / 分享 / 同作者） */
 .poem-actions {
@@ -187,14 +145,6 @@
 }
 
 @media (max-width: 640px) {
-    .variant-dock {
-        top: 8px;
-        opacity: 0.62;
-    }
-    .variant-dock button {
-        padding: 4px 9px;
-        font-size: 0.78rem;
-    }
     .poem-actions {
         bottom: 84px;
         opacity: 0.8;

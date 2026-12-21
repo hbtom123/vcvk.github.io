@@ -9,23 +9,10 @@
         poem = { title: '', author: '', lines: [] };
     }
 
-    // 静态版：遵循简繁偏好（localStorage sc_variant：s=简体 / t=繁体 / original=原文），默认简体
-    var variantMode = 's';
-    try {
-        var savedVariant = localStorage.getItem('sc_variant');
-        if (savedVariant === 's' || savedVariant === 't' || savedVariant === 'original') {
-            variantMode = savedVariant;
-        }
-    } catch (error) {
-        variantMode = 's';
-    }
-
     var converter = null;
     try {
-        if (variantMode !== 'original' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
-            converter = variantMode === 't'
-                ? window.OpenCC.Converter({ from: 'cn', to: 't' })
-                : window.OpenCC.Converter({ from: 't', to: 'cn' });
+        if (window.OpenCC && typeof window.OpenCC.Converter === 'function') {
+            converter = window.OpenCC.Converter({ from: 't', to: 'cn' });
         }
     } catch (error) {
         converter = null;
@@ -53,6 +40,8 @@
     }
 
     poem = normalizePoem(poem);
+
+    document.title = poem.title ? (poem.title + ' · 古典诗词') : '古典诗词';
 
     if (poem.lines.length === 0) {
         poem.lines = ['此中有真意', '欲辨已忘言'];
@@ -313,7 +302,7 @@
     }
 
     document.body.addEventListener('click', function (event) {
-        if (event.target.closest('.poem, .side, .home-seal, .search-dock, .page-arrow, .page-status, .variant-dock, .poem-actions, .poem-panel, .poem-toast')) {
+        if (event.target.closest('.poem, .side, .home-seal, .search-dock, .page-arrow, .page-status, .poem-actions, .poem-panel, .poem-toast')) {
             return;
         }
         themeIndex = (themeIndex + 1) % themes.length;

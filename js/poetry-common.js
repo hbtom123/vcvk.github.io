@@ -162,7 +162,7 @@
     // ---------------- 简繁转换（与 /js/variant.js 的偏好一致） ----------------
     function currentVariant() {
         try {
-            return localStorage.getItem('sc_variant') || 's';
+            return localStorage.getItem('sc_variant') === 't' ? 't' : 's';
         } catch (e) {
             return 's';
         }

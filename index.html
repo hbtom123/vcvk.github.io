@@ -97,11 +97,6 @@
         </div>
     </main>
 
-    <div class="variant-dock" id="variant-dock" role="group" aria-label="简繁显示">
-        <button type="button" data-variant="s">简</button>
-        <button type="button" data-variant="t">繁</button>
-        <button type="button" data-variant="original">原文</button>
-    </div>
     <script src="/data/home-poems.js"></script>
     <script>
         (function () {
@@ -118,53 +113,15 @@
             var paper = document.getElementById('paper');
             if (paper) paper.style.setProperty('--max-chars', maxLen);
 
-            var variant = 's';
-            try {
-                var saved = localStorage.getItem('sc_variant');
-                if (saved === 's' || saved === 't' || saved === 'original') variant = saved;
-            } catch (e) { /* ignore */ }
-
             var data = document.createElement('script');
             data.type = 'application/json';
             data.id = 'poem-data';
             data.textContent = JSON.stringify({ id: poem.id, title: poem.title, author: poem.author, lines: poem.lines });
             document.body.appendChild(data);
-
-            function applyTitle() {
-                var title = poem.title || '';
-                var suffix = '古典诗词';
-                try {
-                    if (variant !== 'original' && window.OpenCC && typeof window.OpenCC.Converter === 'function') {
-                        var conv = variant === 't'
-                            ? window.OpenCC.Converter({ from: 'cn', to: 't' })
-                            : window.OpenCC.Converter({ from: 't', to: 'cn' });
-                        if (title) title = conv(title);
-                        suffix = conv(suffix);
-                    }
-                } catch (e) { /* ignore */ }
-                document.title = title ? (title + ' · ' + suffix) : suffix;
-                document.documentElement.lang = variant === 't' ? 'zh-TW' : 'zh-CN';
-            }
-
-            function loadScript(src, done) {
-                var s = document.createElement('script');
-                s.src = src;
-                s.onload = done;
-                s.onerror = done;
-                document.body.appendChild(s);
-            }
-
-            function boot() {
-                applyTitle();
-                loadScript('/js/calligraphy.js?v=3');
-            }
-
-            if (variant === 's') loadScript('/lib/opencc/t2cn.js', boot);
-            else if (variant === 't') loadScript('/lib/opencc/cn2t.js', boot);
-            else boot();
         })();
     </script>
-    <script src="/js/variant-dock.js"></script>
+    <script src="/lib/opencc/t2cn.js"></script>
+    <script src="/js/calligraphy.js?v=3"></script>
     <!-- GoatCounter analytics -->
 <script data-goatcounter="https://vcvk.goatcounter.com/count" async src="/js/count.js"></script>
 </body>

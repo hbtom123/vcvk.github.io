@@ -1,6 +1,7 @@
 /*
  * 古典诗词 · 单篇书法页脚本（/poem.html?id=<id>）
- * 静态版：按 id 定位数据包，取到诗词后写入 #poem-data，再按简繁偏好加载 OpenCC 与 /js/calligraphy.js 渲染。
+ * 静态版：按 id 定位数据包，取到诗词后写入 #poem-data，再加载 OpenCC（t2cn）与 /js/calligraphy.js 渲染。
+ * 简繁显示沿用原站行为：始终用 OpenCC 转为简体，不提供切换。
  * 额外功能：复制诗文、分享链接、同作者列表、所属文集与上下首。
  */
 (function () {
@@ -16,12 +17,6 @@
     var current = null;
     var toastEl = null;
     var toastTimer = 0;
-
-    var variant = 's';
-    try {
-        var savedVariant = localStorage.getItem('sc_variant');
-        if (savedVariant === 's' || savedVariant === 't' || savedVariant === 'original') variant = savedVariant;
-    } catch (e) { /* ignore */ }
 
     // 已生成静态分享页（/poem/<id>/）的诗词 id 列表：后台预取，分享时优先用静态地址
     var curatedIds = null;
@@ -62,11 +57,9 @@
     }
 
     function getConverter() {
-        if (variant === 'original' || !window.OpenCC || typeof window.OpenCC.Converter !== 'function') return null;
+        if (!window.OpenCC || typeof window.OpenCC.Converter !== 'function') return null;
         try {
-            return variant === 't'
-                ? window.OpenCC.Converter({ from: 'cn', to: 't' })
-                : window.OpenCC.Converter({ from: 't', to: 'cn' });
+            return window.OpenCC.Converter({ from: 't', to: 'cn' });
         } catch (e) {
             return null;
         }
@@ -336,7 +329,7 @@
             var authorDisplay = cv(author);
             var suffix = cv('古典诗词');
             document.title = display ? (display + ' · ' + suffix) : suffix;
-            document.documentElement.lang = variant === 't' ? 'zh-TW' : 'zh-CN';
+            document.documentElement.lang = 'zh-CN';
             try {
                 var ogTitle = document.querySelector('meta[property="og:title"]');
                 var ogDesc = document.querySelector('meta[property="og:description"]');
@@ -350,10 +343,7 @@
             } catch (e) { /* ignore */ }
         }
 
-        var chain = Promise.resolve();
-        if (variant === 's') chain = chain.then(function () { return loadScript('/lib/opencc/t2cn.js'); });
-        else if (variant === 't') chain = chain.then(function () { return loadScript('/lib/opencc/cn2t.js'); });
-        chain.then(function () {
+        loadScript('/lib/opencc/t2cn.js').then(function () {
             applyTitle();
             return loadScript('/js/calligraphy.js?v=3');
         });

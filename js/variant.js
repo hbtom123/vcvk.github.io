@@ -5,7 +5,7 @@
 
     function readVariant() {
         try {
-            return localStorage.getItem(storageKey) || 's';
+            var value = localStorage.getItem(storageKey); return value === 't' ? 't' : 's';
         } catch (error) {
             return 's';
         }
